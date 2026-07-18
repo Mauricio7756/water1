@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Water</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1em 2em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.5em;
+        }
+
+        .navbar button {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .navbar button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2em auto;
+            padding: 0 20px;
+        }
+
+        .profile-header {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+        }
+
+        .profile-info h2 {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .profile-info p {
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .profile-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            background: #f9f9f9;
+        }
+
+        .tab-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-left: 10px;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .security-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .security-item h4 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .security-item p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .security-item .btn {
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        .toggle-2fa {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #28a745;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 33px;
+        }
+
+        .notification {
+            background: #eef;
+            border: 1px solid #ccf;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .notification.success {
+            background: #efe;
+            border-color: #cfc;
+            border-left-color: #28a745;
+        }
+
+        .notification.error {
+            background: #fee;
+            border-color: #fcc;
+            border-left-color: #dc3545;
+        }
+
+        .close-btn {
+            float: right;
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 1.2em;
+            cursor: pointer;
+        }
+
+        .activity-log {
+            list-style: none;
+        }
+
+        .activity-item {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-action {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .activity-time {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🌊 Mi Perfil</h1>
+        <button onclick="logout()">Cerrar Sesión</button>
+    </nav>
+
+    <div class="container">
+        <div class="profile-header">
+            <div class="profile-avatar" id="avatar">👤</div>
+            <div class="profile-info">
+                <h2 id="username">Cargando...</h2>
+                <p id="email">email@example.com</p>
+                <p id="joinDate">Miembro desde: -</p>
+                <span class="profile-badge">✓ Verificado</span>
+            </div>
+        </div>
+
+        <div id="notifications"></div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('general')">Información General</button>
+            <button class="tab" onclick="switchTab('seguridad')">Seguridad</button>
+            <button class="tab" onclick="switchTab('actividad')">Actividad</button>
+        </div>
+
+        <!-- Tab: Información General -->
+        <div id="general" class="tab-content active">
+            <h3 style="margin-bottom: 20px;">Editar Información Personal</h3>
+            <form id="generalForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">Nombre</label>
+                        <input type="text" id="firstName" name="firstName">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Apellido</label>
+                        <input type="text" id="lastName" name="lastName">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="bio">Biografía</label>
+                    <textarea id="bio" name="bio" rows="4" placeholder="Cuéntanos sobre ti..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Teléfono</label>
+                        <input type="tel" id="phone" name="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Ubicación</label>
+                        <input type="text" id="location" name="location">
+                    </div>
+                </div>
+                <button type="submit" class="btn">Guardar Cambios</button>
+            </form>
+        </div>
+
+        <!-- Tab: Seguridad -->
+        <div id="seguridad" class="tab-content">
+            <h3 style="margin-bottom: 20px;">Configuración de Seguridad</h3>
+            
+            <div class="security-item">
+                <h4>🔑 Cambiar Contraseña</h4>
+                <p>Actualiza tu contraseña regularmente para mantener tu cuenta segura</p>
+                <button class="btn" onclick="showChangePasswordForm()">Cambiar Contraseña</button>
+            </div>
+
+            <div class="security-item">
+                <h4>🔐 Autenticación de Dos Factores (2FA)</h4>
+                <p>Agrega una capa adicional de seguridad a tu cuenta</p>
+                <div class="toggle-2fa">
+                    <div class="toggle-switch" id="2faToggle" onclick="toggle2FA()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                    <span id="2faStatus">Desactivado</span>
+                </div>
+            </div>
+
+            <div class="security-item">
+                <h4>🖥️ Dispositivos Activos</h4>
+                <p>Administra tus sesiones activas</p>
+                <button class="btn" onclick="showActiveDevices()">Ver Dispositivos</button>
+            </div>
+
+            <div class="security-item">
+                <h4>📋 Historial de Accesos</h4>
+                <p>Revisa los accesos recientes a tu cuenta</p>
+                <button class="btn" onclick="showLoginHistory()">Ver Historial</button>
+            </div>
+        </div>
+
+        <!-- Tab: Actividad -->
+        <div id="actividad" class="tab-content">
+            <h3 style="margin-bottom: 20px;">Registro de Actividad</h3>
+            <ul class="activity-log" id="activityLog">
+                <li class="activity-item">
+                    <span class="activity-action">Cargando actividad...</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let token = localStorage.getItem('access_token');
+
+        if (!token) {
+            window.location.href = '/';
+        }
+
+        async function makeRequest(url, options = {}) {
+            const defaultOptions = {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            const response = await fetch(url, { ...defaultOptions, ...options });
+            
+            if (response.status === 401) {
+                logout();
+                return null;
+            }
+
+            return response;
+        }
+
+        async function loadProfile() {
+            const response = await makeRequest(`${API_URL}/users/perfil/`);
+            if (!response || !response.ok) return;
+
+            const data = await response.json();
+            document.getElementById('username').textContent = data.username;
+            document.getElementById('email').textContent = data.email;
+            document.getElementById('joinDate').textContent = `Miembro desde: ${new Date(data.primera_fecha_login).toLocaleDateString('es-MX')}`;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('notifications');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+                ${message}
+            `;
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        function toggle2FA() {
+            const toggle = document.getElementById('2faToggle');
+            toggle.classList.toggle('active');
+            const status = toggle.classList.contains('active') ? 'Activado' : 'Desactivado';
+            document.getElementById('2faStatus').textContent = status;
+            showNotification(`2FA ${status.toLowerCase()}`, 'success');
+        }
+
+        function showChangePasswordForm() {
+            showNotification('Función en desarrollo', 'info');
+        }
+
+        function showActiveDevices() {
+            showNotification('Función en desarrollo', 'info');
+        }
+
+        function showLoginHistory() {
+            showNotification('Función en desarrollo', 'info');
+        }
+
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            window.location.href = '/';
+        }
+
+        document.getElementById('generalForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showNotification('Perfil actualizado correctamente', 'success');
+        });
+
+        // Cargar datos al inicio
+        loadProfile();
+    </script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación de Dos Factores - Water</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .verify-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .otp-input {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .otp-input input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .otp-input input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .message {
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            display: none;
+        }
+
+        .message.error {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-left: 4px solid #dc3545;
+            color: #c33;
+        }
+
+        .message.success {
+            background: #efe;
+            border: 1px solid #cfc;
+            border-left: 4px solid #28a745;
+            color: #3c3;
+        }
+
+        .message.info {
+            background: #eef;
+            border: 1px solid #ccf;
+            border-left: 4px solid #667eea;
+            color: #336;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .timer {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .timer.warning {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .resend-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .resend-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .resend-link a:hover {
+            text-decoration: underline;
+        }
+
+        .resend-link a.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .info-box {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            .verify-card {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .otp-input input {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="verify-card">
+            <div class="header">
+                <div class="header-icon">🔐</div>
+                <h1>Verificación de Dos Factores</h1>
+                <p>Ingresa el código enviado a tu dispositivo</p>
+            </div>
+
+            <div class="info-box">
+                Hemos enviado un código de 6 dígitos a tu correo electrónico. Ingrésalo a continuación.
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <div class="timer" id="timer"></div>
+
+            <form id="verifyForm">
+                <div class="otp-input" id="otpInput">
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" required>
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" required>
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" required>
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" required>
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" required>
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" required>
+                </div>
+
+                <button type="submit" class="btn">Verificar Código</button>
+
+                <div class="resend-link">
+                    <a href="#" id="resendLink">Reenviar código</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let resendTime = 0;
+        const OTP_TIMEOUT = 300; // 5 minutos
+
+        // Inicializar inputs OTP
+        document.querySelectorAll('.otp-digit').forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value && index < 5) {
+                    document.querySelectorAll('.otp-digit')[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && index > 0) {
+                    document.querySelectorAll('.otp-digit')[index - 1].focus();
+                }
+            });
+        });
+
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const otp = Array.from(document.querySelectorAll('.otp-digit'))
+                .map(input => input.value)
+                .join('');
+
+            if (otp.length !== 6) {
+                showMessage('Por favor ingresa los 6 dígitos', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/users/verificar-2fa/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ code: otp })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('¡Verificación exitosa!', 'success');
+                    localStorage.setItem('access_token', data.access);
+                    setTimeout(() => {
+                        window.location.href = '/dashboard/';
+                    }, 2000);
+                } else {
+                    showMessage(data.error || 'Código inválido', 'error');
+                }
+            } catch (error) {
+                showMessage('Error al conectar con el servidor', 'error');
+            }
+        });
+
+        document.getElementById('resendLink').addEventListener('click', async (e) => {
+            e.preventDefault();
+
+            if (resendTime > 0) return;
+
+            try {
+                const response = await fetch('/api/users/reenviar-2fa/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (response.ok) {
+                    showMessage('Código reenviado a tu correo', 'success');
+                    resendTime = 60;
+                    updateResendButton();
+                }
+            } catch (error) {
+                showMessage('Error al reenviar el código', 'error');
+            }
+        });
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = 'message ' + type;
+            msg.style.display = 'block';
+        }
+
+        function updateResendButton() {
+            const link = document.getElementById('resendLink');
+            if (resendTime > 0) {
+                link.classList.add('disabled');
+                link.textContent = `Reenviar en ${resendTime}s`;
+                setTimeout(() => {
+                    resendTime--;
+                    updateResendButton();
+                }, 1000);
+            } else {
+                link.classList.remove('disabled');
+                link.textContent = 'Reenviar código';
+            }
+        }
+
+        // Temporizador principal
+        function updateTimer() {
+            const minutes = Math.floor(OTP_TIMEOUT / 60);
+            const seconds = OTP_TIMEOUT % 60;
+            document.getElementById('timer').textContent = `Código válido por: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        setInterval(() => {
+            updateTimer();
+        }, 1000);
+
+        updateTimer();
+    </script>
+</body>
+</html>

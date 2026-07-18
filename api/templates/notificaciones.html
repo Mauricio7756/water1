@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificaciones - Water</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1em 2em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.5em;
+        }
+
+        .navbar button {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .navbar button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2em auto;
+            padding: 0 20px;
+        }
+
+        .notifications-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .notifications-header h2 {
+            color: #333;
+        }
+
+        .notification-filters {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .notification-list {
+            list-style: none;
+        }
+
+        .notification-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .notification-item:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .notification-item.unread {
+            background: #f9f9ff;
+            font-weight: 500;
+        }
+
+        .notification-item.success {
+            border-left-color: #28a745;
+        }
+
+        .notification-item.error {
+            border-left-color: #dc3545;
+        }
+
+        .notification-item.warning {
+            border-left-color: #ffc107;
+        }
+
+        .notification-item.info {
+            border-left-color: #17a2b8;
+        }
+
+        .notification-icon {
+            font-size: 1.5em;
+            min-width: 30px;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .notification-message {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+
+        .notification-time {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .notification-action {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 0.9em;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .notification-action:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .mark-as-read-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .mark-as-read-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .delete-btn {
+            color: #dc3545;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .notification-settings {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: #ccc;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #28a745;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 27px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .notifications-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .notification-filters {
+                flex-wrap: wrap;
+            }
+
+            .notification-item {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🔔 Notificaciones</h1>
+        <button onclick="logout()">Cerrar Sesión</button>
+    </nav>
+
+    <div class="container">
+        <div class="notifications-header">
+            <h2>Centro de Notificaciones</h2>
+            <div class="notification-filters">
+                <button class="filter-btn active" onclick="filterNotifications('all')">Todas</button>
+                <button class="filter-btn" onclick="filterNotifications('unread')">No leídas</button>
+                <button class="filter-btn" onclick="filterNotifications('success')">Éxito</button>
+                <button class="filter-btn" onclick="filterNotifications('alert')">Alertas</button>
+            </div>
+        </div>
+
+        <div class="notification-settings">
+            <h3 style="margin-bottom: 15px;">Preferencias</h3>
+            <div class="setting-item">
+                <label>Notificaciones por correo</label>
+                <div class="toggle-switch active" onclick="toggleEmailNotifications(this)">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label>Notificaciones del navegador</label>
+                <div class="toggle-switch active" onclick="toggleBrowserNotifications(this)">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label>Notificaciones de recursos</label>
+                <div class="toggle-switch active" onclick="toggleResourceNotifications(this)">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="markAllAsRead()">Marcar todo como leído</button>
+                <button class="btn btn-danger" onclick="deleteAllNotifications()">Eliminar todas</button>
+            </div>
+        </div>
+
+        <ul class="notification-list" id="notificationList">
+            <li class="notification-item success">
+                <div class="notification-icon">✓</div>
+                <div class="notification-content">
+                    <div class="notification-title">Recurso Creado Exitosamente</div>
+                    <div class="notification-message">Se ha creado el recurso "Riego de Parques" correctamente.</div>
+                    <div class="notification-time">Hace 2 minutos</div>
+                </div>
+                <div class="notification-actions">
+                    <button class="mark-as-read-btn">Marcar leído</button>
+                    <button class="delete-btn" onclick="deleteNotification()">×</button>
+                </div>
+            </li>
+
+            <li class="notification-item unread info">
+                <div class="notification-icon">ℹ️</div>
+                <div class="notification-content">
+                    <div class="notification-title">Nuevo Mensaje del Sistema</div>
+                    <div class="notification-message">Se ha realizado una actualización de mantenimiento en el sistema.</div>
+                    <div class="notification-time">Hace 1 hora</div>
+                </div>
+                <div class="notification-actions">
+                    <button class="mark-as-read-btn">Marcar leído</button>
+                    <button class="delete-btn" onclick="deleteNotification()">×</button>
+                </div>
+            </li>
+
+            <li class="notification-item warning">
+                <div class="notification-icon">⚠️</div>
+                <div class="notification-content">
+                    <div class="notification-title">Cambio de Contraseña Recomendado</div>
+                    <div class="notification-message">No has actualizado tu contraseña en 90 días. Considera cambiarla por seguridad.</div>
+                    <div class="notification-time">Hace 3 horas</div>
+                </div>
+                <div class="notification-actions">
+                    <a href="/perfil/" class="notification-action">Cambiar ahora</a>
+                    <button class="delete-btn" onclick="deleteNotification()">×</button>
+                </div>
+            </li>
+
+            <li class="notification-item success">
+                <div class="notification-icon">✓</div>
+                <div class="notification-content">
+                    <div class="notification-title">Acceso de Dos Factores Habilitado</div>
+                    <div class="notification-message">Tu cuenta ahora está protegida con autenticación de dos factores.</div>
+                    <div class="notification-time">Hace 1 día</div>
+                </div>
+                <div class="notification-actions">
+                    <button class="mark-as-read-btn">Marcar leído</button>
+                    <button class="delete-btn" onclick="deleteNotification()">×</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('access_token');
+
+        if (!token) {
+            window.location.href = '/';
+        }
+
+        function filterNotifications(type) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            // Lógica de filtrado
+        }
+
+        function toggleEmailNotifications(element) {
+            element.classList.toggle('active');
+        }
+
+        function toggleBrowserNotifications(element) {
+            element.classList.toggle('active');
+        }
+
+        function toggleResourceNotifications(element) {
+            element.classList.toggle('active');
+        }
+
+        function markAllAsRead() {
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.classList.remove('unread');
+            });
+            alert('Todas las notificaciones marcadas como leídas');
+        }
+
+        function deleteAllNotifications() {
+            if (confirm('¿Estás seguro? Esta acción no se puede deshacer.')) {
+                document.getElementById('notificationList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No tienes notificaciones</p>
+                    </div>
+                `;
+            }
+        }
+
+        function deleteNotification() {
+            event.target.closest('.notification-item').remove();
+        }
+
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>
